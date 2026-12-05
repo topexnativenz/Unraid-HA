@@ -1,9 +1,12 @@
-# Exported from HA UI automations 2026-11-17 by Grok Bot. Applied live via /api/config/automation/config/<id>.
+# Exported from HA UI automations. Applied live via /api/config/automation/config/<id>.
+# 2026-11-17 original export; 2026-12-05 shed sundown backup + sunset-on / close-off updates.
 - id: shed_lights_on_at_sunset_if_shed_garage_open
   alias: Shed lights — on at sunset if shed garage already open
-  description: 'At sunset, turns on the three shed Shelly lights only if the main or second shed door was seen OPENING in the last 6 hours (main: live Tapo contact with signal > 0, ignoring ''open'' restored
-    by a hub reconnect; second: tracked helper). Fixed 2026-11-17 by Grok Bot: it used to trust stale ''open'' states (second-shed helper stuck on since 13 Nov, main-shed Tapo stuck ''open'' after the hub
-    outage) and switched the shed lights on every night with no way to turn them off.'
+  description: 'At sunset, turns on the three shed Shelly lights only if the main shed Tapo contact was seen OPENING in
+    the last 6 hours (live contact with signal > 0, ignoring ''open'' restored by a hub reconnect). 2026-12-05: no longer
+    trusts input_boolean.second_shed_door_open (no sensor — it is a pulse toggle and was stuck on, which turned the shed
+    lights on at sunset 5 Dec). Waits 30s and re-checks after the sundown-off backup runs, so a false open cannot leave
+    the lights on.'
   triggers:
   - trigger: state
     entity_id: sun.sun
@@ -11,12 +14,11 @@
     to: below_horizon
   conditions:
   - condition: template
-    value_template: "{% set m = states.binary_sensor.contact_sensor_door %}\n{% set cloud = states.binary_sensor.contact_sensor_cloud_connection %}\n{% set s2 = states.input_boolean.second_shed_door_open\
-      \ %}\n{% set max_age = 6 * 3600 %}\n{# A real door event changes only the door entity; a hub/integration reconnect changes door + cloud connection together. #}\n{% set reconnect = cloud is not none\
-      \ and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.contact_sensor_signal_level')\
-      \ | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{% set second_open = s2 is not none and s2.state == 'on'\n   and (now() - s2.last_changed).total_seconds() < max_age\
-      \ %}\n{{ main_open or second_open }}"
+    value_template: "{% set m = states.binary_sensor.contact_sensor_door %}\n{% set cloud = states.binary_sensor.contact_sensor_cloud_connection %}\n{% set max_age = 6 * 3600 %}\n{# A real door event changes only the door entity; a hub/integration reconnect changes door + cloud connection together. #}\n{% set reconnect = cloud is not none and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.contact_sensor_signal_level') | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{{ main_open }}"
   actions:
+  - delay: 00:00:30
+  - condition: template
+    value_template: "{% set m = states.binary_sensor.contact_sensor_door %}\n{% set cloud = states.binary_sensor.contact_sensor_cloud_connection %}\n{% set max_age = 6 * 3600 %}\n{% set reconnect = cloud is not none and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.contact_sensor_signal_level') | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{{ main_open }}"
   - action: switch.turn_on
     target:
       entity_id:
@@ -26,13 +28,22 @@
   mode: single
 - id: shed_lights_off_when_shed_garage_closes
   alias: Shed lights — off when main or second shed door closes
-  description: 'Turns off the three shed Shelly lights when the main or second shed door closes (Tapo contact or tracked helpers). 2026-11-17: also listens to the main-shed tracked helper; the nightly sweep
-    is the safety net if the sensors miss a close.'
+  description: 'Turns off the three shed Shelly lights when the main or second shed door closes (Tapo contact or tracked
+    helpers). 2026-11-17: also listens to the main-shed tracked helper; the nightly sweep is the safety net if the sensors
+    miss a close. 2026-12-05: also turns off if the main Tapo goes from unavailable/unknown to closed (missed mid-outage
+    close). A sunset backup now turns all shed lights off at sundown.'
   triggers:
   - id: main_close
     trigger: state
     entity_id: binary_sensor.contact_sensor_door
     from: 'on'
+    to: 'off'
+  - id: main_close_from_unavailable
+    trigger: state
+    entity_id: binary_sensor.contact_sensor_door
+    from:
+    - unavailable
+    - unknown
     to: 'off'
   - id: second_close
     trigger: state
@@ -51,6 +62,23 @@
       - switch.shed_shed_lights_1
       - switch.shed_shelly_light_2
       - switch.shed_shelly_light_3
+  mode: single
+- id: shed_lights_off_at_sundown_backup
+  alias: Shed lights off at sundown (backup)
+  description: 'Safety net: at sunset turns off all shed lights so they cannot stay on all evening when a door sensor or
+    the second-shed tracked helper is stuck or wrong. Lights only — never touches doors or gates. Added 2026-12-05 by Grok
+    Bot.'
+  triggers:
+  - trigger: sun
+    event: sunset
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.shed_shed_lights_1
+      - light.shed_shelly_light_2
+      - light.shed_shelly_light_3
+      - light.shed_lights
   mode: single
 - id: garage_outside_lights_off_house_garage_closed
   alias: Garage outside lights — off when House Garage closes
