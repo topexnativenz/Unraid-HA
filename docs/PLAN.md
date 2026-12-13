@@ -14,8 +14,44 @@
 
 - [ ] 26 Dec 2026: swap the Christmas music shortcut buttons for Bruno Mars top hits and Coast FM (one-off routine)
 
-## Next sprint: A.U.R.A — custom HA integrated companion app
+## A.U.R.A: native iOS home app (agreed scope, 14 Dec 2026)
 
-- [ ] Discovery with David: what A.U.R.A should do, who uses it, target devices (iOS / Android / tablet), and how it differs from the existing HA Companion app and Flux UI dashboards
-- [ ] Architecture: how A.U.R.A connects to Home Assistant (REST / websocket API, auth, notifications), and where its code lives
-- [ ] Agree an MVP scope and first milestone with David before building
+Full write-up (feasibility, mockups, remote access comparison) is in the A.U.R.A Page in the agent's Library. The app code lives in a separate private repo, not here.
+
+### Agreed MVP scope
+
+- [x] Native SwiftUI iPhone app (iOS 26, Liquid Glass look), Home Assistant websocket API, last state cached for instant launch
+- [x] Garage doors: House Garage, Main Shed, Second Shed (for now), press-and-hold with state feedback; existing scripts reused, no change to garage, gate or Tesla logic
+- [x] Gate: open and latch release, press-and-hold, honest state (no position sensor)
+- [x] Lights: all off and by room; rooms come from HA areas (area assignment is a separate job)
+- [x] Weather, whanau calendar (read first), Sonos (now playing, grouping; naming tidy-up is a separate job, Beam = Black Lounge, Arc = Media Lounge)
+- [x] Cameras: Reolink live (WebRTC), Eufy snapshots with live on tap
+- [x] Widgets, Control Centre controls, Siri / App Intents; Live Activities, CarPlay, own push relay after MVP
+- [x] Whole family uses it: one HA user and sign-in per person, Adult / Teen / Child roles, children never see garage or gate controls
+- [x] Builds and TestFlight through Codemagic with David's Apple Developer account; no local Mac
+
+### Milestones (rough part-time effort)
+
+- [ ] M0 Setup (1 week): private repo, Codemagic pipeline to TestFlight, HA users for the family, entity map, Eufy streaming check
+- [ ] M1 Foundation (1 week): app shell, sign-in, local and remote connection, cached live state, read-only Home screen
+- [ ] M2 Control (1 week): garage, gate, lights by room, all off, with safeguards
+- [ ] M2b Family (3 to 4 days): per-person sign-in, roles, optional guard script for garage and gate (needs David's approval)
+- [ ] M2c Remote path (3 to 4 days): Cloudflare Access route with per-device service tokens, automatic fallback to Nabu Casa
+- [ ] M3 Weather and calendar (3 to 4 days)
+- [ ] M4 Music (1 week): now playing, transport, volume, Sonos grouping, favourites
+- [ ] M5 Cameras (1.5 to 2 weeks): Reolink live, Eufy snapshots and live on tap, full screen
+- [ ] M6 System (1 week): widgets, Control Centre, Live Activity, Siri shortcuts
+- [ ] M7 Polish and TestFlight (3 to 5 days): performance, accessibility, family TestFlight builds, monthly rebuild before the 90 day expiry
+
+### Remote access decision (open, David to confirm)
+
+- Recommendation: Cloudflare Tunnel with Access as the app's primary remote path (a cloudflared tunnel already runs on tower); keep Nabu Casa for now as fallback and for Alexa, Companion app and camera relay; review after a month.
+- Needs David's approval before any change: HA proxy settings for the tunnel, a new Access hostname and tokens, any change to the Nabu Casa subscription.
+
+### Open items
+
+- [ ] Which family members are teens or children (roles)
+- [ ] Approval to create HA users and persons for the family
+- [ ] Apple IDs for family TestFlight invites
+- [ ] Codemagic team access and App Store Connect API key (held in Codemagic, never in a repo)
+- [ ] Eufy: doorbell offline, confirm go2rtc for the Eufy integration
