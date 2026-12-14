@@ -2,36 +2,30 @@
 
 ## 1. Current Goal & Key Paths
 
-Goal: design and build A.U.R.A, a custom companion app integrated with Home Assistant, starting from discovery and architecture with David.
+Next sprint focus is the Tesla Model X daytime running lights (DRLs), controlled and automated through Home Assistant: investigate which Tesla integration and entities are available (for example Teslemetry or Tesla Fleet) and what DRL or light control actually exists.
 
-- `AGENTS.md` — project rules (public repo privacy, safety, HA access)
-- `docs/PLAN.md` — completed work, scheduled items, A.U.R.A milestones
-- `docs/OUTBOX.md` — drafts awaiting David's approval
-- `home-assistant/mobile-dashboard/README.md` — Mobile Home dashboard used in the HA Companion app
-- `home-assistant/lights/README.md` — shed/garage lights automation history and fixes
+- `home-assistant/garage-doors/ui-config/automations_house_garage_tesla.yaml`
+- `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml`
+- `home-assistant/garage-doors/README.md`
+- `home-assistant/lights/README.md`
+- `docs/PLAN.md`
 
 ## 2. Completed & Verified
 
-- Flux UI 16:9 tablet: "Come in for Dinner" button (bold title) plus `script.come_in_for_dinner`: Sonos announce, Tanner's Nest Hub, and Companion app pushes. Built; the script has not been run yet.
-- Flux UI 16:9 music player: one row of five equal-width shortcuts, full width, larger icons, white song text; checked with a 1280x800 screenshot.
-- Flux UI 16:9: shed lights button added after Kids Hallway.
-- Second shed set to closed; open/close events tracked until a sensor is fitted.
-- Shed lights off at sundown backup; event-based home server problem alert.
-- Prowlarr/Sonarr/Radarr indexer errors after a brief internet drop on 13 Dec cleared after re-testing.
-- Boxing Day (26 Dec) music shortcut swap scheduled as a one-off routine.
-- Status: live HA changes verified on the dashboard; repo working tree clean.
+- A.U.R.A iOS is in the private repo `topexnativenz/aura-ios`, PR #1 on branch `cursor/aura-m0-home-2263`: https://github.com/topexnativenz/aura-ios/pull/1
+- Codemagic `ios-testflight` is working: A.U.R.A Home build 0.1.0 (1) is on TestFlight, internal group Whanau.
+- Codemagic `ios-screenshots` is working on Xcode 26.6.
+- Still in progress on that app (not this sprint): Home as a no-scroll grid (garage/gate tiles on top; Garage, Shed, Kitchen and All ground-floor lights below; no weather cards) and a Charging tab with two Tesla cards (charge status, car images, tyre pressures, charge port).
+- Verified in this repo: shed lights turn off at sundown and no longer trust the second-shed helper (`53f69f4`); the house-garage safe opener ignores a stale or reconnect closed state and does not blind-pulse on a Tesla shift (`62902dd`, `549ea29`); garage and shed lights no longer stay on from stale door sensors (`17669e2`); HyPanel climate chips use the current `sensor.hypanel_pro_*_2` entities (`2a9d8fc`).
 
 ## 3. Open Bugs & Blockers
 
-- This repo is PUBLIC: never commit secrets, tokens, the remote URL, emails, phone numbers or the home address.
-- The agent box reaches HA only via `ssh tower`.
-- The default branch `cursor/nas-array-planning-docs` does not contain `home-assistant/flux-ui-dashboard/`; Flux UI sources are on `cursor/flux-ui-shed-lights-music-6a19` (last updated 21 Oct). Recent Flux 16:9 changes were made live in HA and may not be exported here. Export live dashboards before relying on repo copies.
-- Spotify via Sonos exposes only the album/container art to HA, not per-track art.
-- Second-shed wall button: correct C-Bus GA still needed from David.
-- Tanner has no Companion app, so he gets no dinner push.
-- Shed Tapo battery and magnet alignment to be checked by David.
-- Garage/gate safety logic must not change without approval; Plex updates by restart only.
+- Family TestFlight testers are not added yet.
+- A Cloudflare Access service token is still needed.
+- Camera feeds are not in the app yet.
+- C-Bus lights 000, 021, 073, 075 and 078 still need David to place them in rooms.
+- Do not change garage or gate safety logic, and do not operate doors or gates while testing. This repo is public.
 
 ## 4. Immediate Next Step
 
-Ask David what A.U.R.A should be: its purpose, target devices, core features, and how it should integrate with Home Assistant versus the existing Companion app and Flux UI dashboards; then write the agreed scope into `docs/PLAN.md`.
+On tower, list the live Tesla integration and Model X entities (current automations use Tessie, including `sensor.x_shift_state` and `sensor.tesla_model_x_*`) and record whether any DRL, front-light or exterior-light entity or service exists before drafting an automation.

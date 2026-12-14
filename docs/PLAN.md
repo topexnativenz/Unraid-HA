@@ -42,6 +42,7 @@ Full write-up (feasibility, mockups, remote access comparison) is in the A.U.R.A
 - [ ] M5 Cameras (1.5 to 2 weeks): Reolink live, Eufy snapshots and live on tap, full screen
 - [ ] M6 System (1 week): widgets, Control Centre, Live Activity, Siri shortcuts
 - [ ] M7 Polish and TestFlight (3 to 5 days): performance, accessibility, family TestFlight builds, monthly rebuild before the 90 day expiry
+- [ ] Model X DRLs (next sprint): Tesla Model X daytime running lights, controlled and automated through Home Assistant
 
 ### Remote access decision (open, David to confirm)
 
@@ -53,5 +54,18 @@ Full write-up (feasibility, mockups, remote access comparison) is in the A.U.R.A
 - [ ] Which family members are teens or children (roles)
 - [ ] Approval to create HA users and persons for the family
 - [ ] Apple IDs for family TestFlight invites
-- [ ] Codemagic team access and App Store Connect API key (held in Codemagic, never in a repo)
+- [x] Codemagic team access and App Store Connect API key (held in Codemagic, never in a repo)
 - [ ] Eufy: doorbell offline, confirm go2rtc for the Eufy integration
+
+## A.U.R.A iOS
+
+Private repo `topexnativenz/aura-ios`. PR #1: https://github.com/topexnativenz/aura-ios/pull/1 (branch `cursor/aura-m0-home-2263`).
+
+- [x] Codemagic `ios-testflight` working: A.U.R.A Home build 0.1.0 (1) on TestFlight, internal group Whanau
+- [x] Codemagic `ios-screenshots` working on Xcode 26.6
+- [ ] Home redesign (in progress): no-scroll grid, garage/gate tiles at the top, Garage/Shed/Kitchen/All ground floor lights below, no weather cards
+- [ ] Charging tab (in progress): two Tesla cards (charge status, car images, tyre pressures, charge port)
+- [ ] Family TestFlight testers
+- [ ] Cloudflare Access service token
+- [ ] Camera feeds
+- [ ] C-Bus lights 000/021/073/075/078 (David still has to place them in rooms)
