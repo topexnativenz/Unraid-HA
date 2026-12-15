@@ -69,3 +69,14 @@ Private repo `topexnativenz/aura-ios`. PR #1: https://github.com/topexnativenz/a
 - [ ] Cloudflare Access service token
 - [ ] Camera feeds
 - [ ] C-Bus lights 000/021/073/075/078 (David still has to place them in rooms)
+- Paused (15 Dec 2026): A.U.R.A iOS (private repo `topexnativenz/aura-ios`, PR #1). Build 0.1.0 (5), with David's Tesla logo as the Charging tab icon, is in TestFlight awaiting David's testing.
+
+## PlayStation sprint (next sprint)
+
+Get the family's PlayStation integrated with and controllable from Home Assistant. Confirm the exact goals with David at pickup.
+
+- [ ] Confirm with David which PlayStation model(s) the family has and what he wants (power and status, what's playing, screen-time or kids' limits automations)
+- [ ] Restore the PlayStation Network integration: its config entry is in `setup_error` ("Authentication to the PlayStation Network failed") and all 18 of its entities are `unavailable`, including `media_player.playstation_5`
+- [ ] Show PlayStation power, status and now playing on the dashboard David chooses
+- [ ] Draft any screen-time or kids' limit automations for David's approval before applying them
+- [ ] Back up HA before changes and verify the result on the live system
