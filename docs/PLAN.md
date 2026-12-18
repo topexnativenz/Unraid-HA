@@ -80,3 +80,22 @@ Get the family's PlayStation integrated with and controllable from Home Assistan
 - [ ] Show PlayStation power, status and now playing on the dashboard David chooses
 - [ ] Draft any screen-time or kids' limit automations for David's approval before applying them
 - [ ] Back up HA before changes and verify the result on the live system
+
+## PlayStation progress (15 Dec 2026)
+
+- [x] Full HA backup `pre-ps5-mqtt 2026-12-15` taken before changes
+- [x] PS5 MQTT add-on (stable v1.9.5) installed and started; it discovered the PS5 and created `switch.ps5_740_power` and `sensor.ps5_740_activity`
+- [ ] David: pair the PS5 in the PS5 MQTT web UI (Remote Play pairing PIN)
+- [ ] David: re-authenticate the PlayStation Network integration in the HA UI
+
+## New movies and shows sprint (next sprint)
+
+Get new movies and TV shows requested by the family into Plex quickly and reliably. Confirm with David at pickup whether he wants specific titles added now or the automated request and download pipeline checked and fixed.
+
+- [ ] Confirm with David: specific new movies or shows to grab now, or fix/automate the Overseerr to Sonarr/Radarr to SABnzbd/qBittorrent to Plex pipeline
+- [ ] Review Overseerr requests still processing (19 on 18 Dec 2026) and separate not-yet-released titles from stuck ones
+- [ ] Clear stuck imports: 3 Radarr and about 79 Sonarr completed downloads are import-blocked (many are "not an upgrade" duplicates); propose cleanup for David's approval before removing anything
+- [ ] Check Sonarr queue backlog (116 items on 18 Dec 2026, including queued and stalled qBittorrent downloads) and the failing LimeTorrents indexer
+- [ ] Check free disk space (array about 91% full on 18 Dec 2026) before adding more titles
+- [ ] Add any titles David names, then verify they appear in Plex (Movies and TV Shows libraries)
+- [ ] Plex is updated only by restarting the container, never recreating it; heavy tower work only 00:00-07:00 NZ

@@ -2,30 +2,34 @@
 
 ## 1. Current Goal & Key Paths
 
-Next sprint focus is PlayStation in Home Assistant: get the family's PlayStation integrated with and controllable from HA (power and status, what's playing, screen-time or kids' limits), confirming the exact goals with David at pickup.
+Next sprint focus is new movies and shows: get the new movies and TV shows the family wants requested, downloaded and showing in Plex on the Unraid tower.
 
-- `docs/PLAN.md` (PlayStation sprint milestone)
+- `docs/PLAN.md` (New movies and shows sprint milestone)
+- `docs/10-plex-arr-workstream.md` (canonical Plex and *arr tower state and maintenance window)
+- `docs/09-media-automation.md` (Sonarr, Radarr, Prowlarr, SABnzbd paths and profiles)
+- `docs/11-ios-media-ops.md` (Overseerr requests and Helmarr on iOS)
 - `AGENTS.md` (public-repo, safety and access rules)
-- `docs/09-media-centre.md` (media devices context: Apple TV, Sonos, Plex)
-- `home-assistant/lights/README.md` (example of an HA package and automation layout)
-- `docs/OUTBOX.md`
 
 ## 2. Completed & Verified
 
-- This repo has no PlayStation files or config; the HA side already exists (see section 3).
-- A.U.R.A iOS is paused. It lives in the private repo `topexnativenz/aura-ios`, PR #1: https://github.com/topexnativenz/aura-ios/pull/1
-- A.U.R.A Home build 0.1.0 (5), with David's Tesla logo as the Charging tab icon plus the build 4 feedback round, is on TestFlight (internal group Whanau) awaiting David's testing.
-- Codemagic `ios-testflight` and `ios-screenshots` (Xcode 26.6) are working.
-- Verified in this repo: shed lights turn off at sundown (`53f69f4`); the house-garage safe opener ignores a stale closed state and does not blind-pulse on a Tesla shift (`62902dd`, `549ea29`); garage and shed lights no longer stay on from stale door sensors (`17669e2`); HyPanel climate chips use the current `sensor.hypanel_pro_*_2` entities (`2a9d8fc`).
-- The Model X DRL sprint was handed over earlier but not started.
+- Read-only tower check, 18 Dec 2026: Plex-Media-Server, Sonarr, Radarr, Lidarr, Prowlarr, SABnzbd, qBittorrent, Overseerr (v1.35.0), Tautulli and SWAG all running.
+- Overseerr is the request front door (David also uses Helmarr on iOS): 128 requests, 0 pending, 19 approved and still processing; latest made 1 and 3 Dec 2026.
+- Plex libraries: Movies, TV Shows, Music. The movie library was cleaned to English mainstream titles earlier.
+- PlayStation progress (15 Dec 2026, previously an uncommitted local note) is now recorded in `docs/PLAN.md`; David still needs to pair the PS5 and re-authenticate PlayStation Network.
+- A.U.R.A iOS is paused (private repo `topexnativenz/aura-ios`, PR #1). Build 0.1.0 (5) is in TestFlight awaiting David's testing.
+- Branch `cursor/nas-array-planning-docs` is the most recently updated (last handover `3bebfe4`).
 
 ## 3. Open Bugs & Blockers
 
-- PlayStation: the PlayStation Network integration entry is in `setup_error` with "Authentication to the PlayStation Network failed". All 18 of its entities, including `media_player.playstation_5`, `sensor.topexnative_now_playing` and `sensor.topexnative_online_status`, are `unavailable` (checked live on 15 Dec 2026). Re-authentication needs David's PSN sign-in; never store it in this repo.
-- David's PlayStation goals are not confirmed yet.
-- A.U.R.A paused: family TestFlight testers not added, Cloudflare Access service token still needed, C-Bus lights 000, 021, 073, 075 and 078 still need room placement.
-- Do not change garage or gate safety logic, and do not operate doors or gates while testing. This repo is public.
+- David has not said whether he wants specific titles now or pipeline fixes.
+- Radarr: 3 completed downloads import-blocked (manual import required).
+- Sonarr: 116 queue items, about 79 completed downloads import-blocked, many "not an upgrade" duplicates. Remove nothing without David's approval.
+- Missing: 31 monitored Radarr movies without a file (many unreleased); 990 Sonarr episodes.
+- LimeTorrents indexer failing in Prowlarr and Sonarr.
+- Array about 91% full (about 4.4 TB free).
+- A.U.R.A paused awaiting David's testing of build 5.
+- Heavy tower work only 00:00-07:00 NZ. Update Plex only by restarting its container. This repo is public.
 
 ## 4. Immediate Next Step
 
-Confirm with David which PlayStation model the family has and what he wants from it in HA, then check the live PlayStation Network integration and entities on the HA host through `ssh tower` and the Supervisor API, starting with why authentication is failing.
+Confirm with David whether he wants specific new movies or shows added right now, or the automated request and download pipeline for Plex checked and fixed, and inspect the running media containers on Unraid (`ssh tower`), starting with the Overseerr processing requests and the blocked Sonarr and Radarr imports.
