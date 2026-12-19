@@ -88,14 +88,25 @@ Get the family's PlayStation integrated with and controllable from Home Assistan
 - [ ] David: pair the PS5 in the PS5 MQTT web UI (Remote Play pairing PIN)
 - [ ] David: re-authenticate the PlayStation Network integration in the HA UI
 
-## New movies and shows sprint (next sprint)
+## New movies and shows sprint (18–19 Dec 2026)
 
-Get new movies and TV shows requested by the family into Plex quickly and reliably. Confirm with David at pickup whether he wants specific titles added now or the automated request and download pipeline checked and fixed.
+Get new movies and TV shows requested by the family into Plex quickly and reliably. David chose both: add titles and clean up the pipeline.
 
-- [ ] Confirm with David: specific new movies or shows to grab now, or fix/automate the Overseerr to Sonarr/Radarr to SABnzbd/qBittorrent to Plex pipeline
-- [ ] Review Overseerr requests still processing (19 on 18 Dec 2026) and separate not-yet-released titles from stuck ones
-- [ ] Clear stuck imports: 3 Radarr and about 79 Sonarr completed downloads are import-blocked (many are "not an upgrade" duplicates); propose cleanup for David's approval before removing anything
-- [ ] Check Sonarr queue backlog (116 items on 18 Dec 2026, including queued and stalled qBittorrent downloads) and the failing LimeTorrents indexer
-- [ ] Check free disk space (array about 91% full on 18 Dec 2026) before adding more titles
-- [ ] Add any titles David names, then verify they appear in Plex (Movies and TV Shows libraries)
-- [ ] Plex is updated only by restarting the container, never recreating it; heavy tower work only 00:00-07:00 NZ
+- [x] Confirm with David: specific new movies or shows to grab now, or fix/automate the Overseerr to Sonarr/Radarr to SABnzbd/qBittorrent to Plex pipeline (David chose both, then approved the full cleanup)
+- [x] Review Overseerr requests still processing (19 on 18 Dec 2026) and separate not-yet-released titles from stuck ones; 4 stale Overseerr movie requests deleted
+- [x] Clear stuck downloads: 67 junk downloads removed (12 blocklisted, including a fake Rings of Power .exe), fake The Bear S05E01 (.exe) and 11 duplicate Dragon Ball Z S04 downloads removed, keeping the 291 library episodes
+- [ ] Still open: 50 import-blocked Sonarr episodes (From, Citadel, Teen Titans Go, Pokémon and others) left untouched pending David's approval
+- [x] Check Sonarr queue backlog and the failing LimeTorrents indexer: LimeTorrents and TorrentDownload disabled in Prowlarr (not deleted)
+- [x] Check free disk space: about 128 GB freed in total, array about 4.83 TB free (about 90% used)
+- [x] Fix Overseerr's Sonarr API key (HTTP 200 verified) and retry all 15 TV requests (Sonarr 175 to 188 series; Trinity, Reacher, Lucky and Crystal Lake downloading or imported)
+- [x] Add titles David named: 8 movies added to Radarr (top 5 plus Club Kid, Cliff Booth and Ebenezer; the top 5 downloading or imported, the other 3 queued for late-December release)
+- [ ] Still open: check Mouse (2026) after import for burned-in French subtitles (VOSTFR release)
+- [x] Plex is updated only by restarting the container, never recreating it; heavy tower work only 00:00-07:00 NZ
+
+## Aeotec smart plug sprint (next sprint)
+
+Set up or fix the Aeotec smart plug in Home Assistant on the Unraid tower. Confirm the exact goals with David at pickup.
+
+- [ ] Confirm with David what he wants set up or fixed for the Aeotec smart plug (pairing, entity naming, dashboard placement, automations, energy monitoring)
+- [ ] Inspect Home Assistant devices and entities and the Z-Wave/Zigbee or other smart-plug integration on Tower via `ssh tower`
+- [ ] Back up HA before changes, draft any automation changes for David's approval, and verify the result on the live system
