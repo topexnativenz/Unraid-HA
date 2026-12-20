@@ -1,0 +1,173 @@
+- id: model_x_low_battery_alert
+  alias: Model X — Low battery alert (below 30%)
+  description: >-
+    Notifies David (Halo) when the Model X battery drops below 30% for 2 minutes.
+    Notification only; does not control the car.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.x_battery_level
+    below: 30
+    for: 00:02:00
+  conditions:
+  - condition: template
+    value_template: "{{ states('sensor.x_battery_level') not in ['unknown', 'unavailable', 'none', ''] }}"
+  actions:
+  - action: notify.mobile_app_halo
+    data:
+      title: Model X Low Battery
+      message: >-
+        Model X battery is {{ states('sensor.x_battery_level') }}%.
+        Charge cable {{ 'connected' if is_state('binary_sensor.x_charge_cable', 'on') else 'not connected' }}.
+        Location: {{ states('device_tracker.x_location') }}.
+      data:
+        tag: model_x_low_battery
+  mode: single
+- id: model_x_auckland_trip_precharge
+  alias: Model X — Auckland trip pre-charge and plug-in reminder (7 PM night before)
+  description: >-
+    At 19:00, checks calendar.whanau_calendar for an Auckland event tomorrow ('auckland' in
+    summary, location or description). If found, raises the Model X charge limit to
+    100% (approved by David) and reminds David and Gen to plug the Model X in.
+  triggers:
+  - trigger: time
+    at: '19:00:00'
+  actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.whanau_calendar
+    data:
+      start_date_time: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d 00:00:00') }}"
+      end_date_time: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d 23:59:59') }}"
+    response_variable: tomorrow_events
+    continue_on_error: true
+  - variables:
+      auckland_tomorrow: >-
+        {%- set resp = tomorrow_events if tomorrow_events is defined else {} -%}
+        {%- set evs = (resp | default({}, true)).get('calendar.whanau_calendar', {}).get('events', []) -%}
+        {%- set ns = namespace(names=[]) -%}
+        {%- for ev in evs -%}
+          {%- set s = ev.summary | default('', true) -%}
+          {%- set blob = (s ~ ' ' ~ (ev.location | default('', true)) ~ ' ' ~ (ev.description | default('', true))) | lower -%}
+          {%- if 'auckland' in blob -%}
+            {%- set ns.names = ns.names + [s | trim] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.names | join(', ') }}
+  - if:
+    - condition: template
+      value_template: "{{ auckland_tomorrow | trim != '' }}"
+    then:
+    - if:
+      - condition: template
+        value_template: "{{ states('number.x_charge_limit') | int(80) < 100 }}"
+      then:
+      - action: number.set_value
+        continue_on_error: true
+        target:
+          entity_id: number.x_charge_limit
+        data:
+          value: 100
+    - variables:
+        plug_note: >-
+          {{ 'The Model X is already plugged in.' if is_state('binary_sensor.x_charge_cable', 'on')
+             else 'The Model X is NOT plugged in — please plug it in tonight.' }}
+        limit_note: >-
+          {%- set lim = states('number.x_charge_limit') | int(0) -%}
+          {{ 'Charge limit is now 100%' if lim == 100 else 'Charge limit is ' ~ states('number.x_charge_limit') ~ '% (could not confirm 100%)' }}
+    - action: notify.mobile_app_halo
+      continue_on_error: true
+      data:
+        title: Auckland Trip Tomorrow — Charge Model X
+        message: >-
+          Tomorrow: {{ auckland_tomorrow }}. {{ limit_note }} (it returns to 80% after the trip).
+          Model X battery is {{ states('sensor.x_battery_level') }}%. {{ plug_note }}
+        data:
+          tag: model_x_auckland_precharge
+    - action: notify.mobile_app_gens_phone
+      continue_on_error: true
+      data:
+        title: Auckland Trip Tomorrow — Charge Model X
+        message: >-
+          Tomorrow: {{ auckland_tomorrow }}. {{ limit_note }} (it returns to 80% after the trip).
+          Model X battery is {{ states('sensor.x_battery_level') }}%. {{ plug_note }}
+        data:
+          tag: model_x_auckland_precharge
+  mode: single
+- id: model_x_auckland_trip_reset_limit
+  alias: Model X — Reset charge limit to 80% after Auckland trip (7:05 PM)
+  description: >-
+    At 19:05, if the Model X charge limit is above 80% and calendar.whanau_calendar had an
+    Auckland event today but none tomorrow, sets the charge limit back to 80% (approved by
+    David) and tells David. Multi-day Auckland trips keep 100% until the last trip day.
+  triggers:
+  - trigger: time
+    at: '19:05:00'
+  conditions:
+  - condition: template
+    value_template: "{{ states('number.x_charge_limit') | int(80) > 80 }}"
+  actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.whanau_calendar
+    data:
+      start_date_time: "{{ now().strftime('%Y-%m-%d 00:00:00') }}"
+      end_date_time: "{{ now().strftime('%Y-%m-%d 23:59:59') }}"
+    response_variable: today_events
+    continue_on_error: true
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.whanau_calendar
+    data:
+      start_date_time: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d 00:00:00') }}"
+      end_date_time: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d 23:59:59') }}"
+    response_variable: tomorrow_events
+    continue_on_error: true
+  - variables:
+      auckland_today: >-
+        {%- set resp = today_events if today_events is defined else {} -%}
+        {%- set evs = (resp | default({}, true)).get('calendar.whanau_calendar', {}).get('events', []) -%}
+        {%- set ns = namespace(names=[]) -%}
+        {%- for ev in evs -%}
+          {%- set s = ev.summary | default('', true) -%}
+          {%- set blob = (s ~ ' ' ~ (ev.location | default('', true)) ~ ' ' ~ (ev.description | default('', true))) | lower -%}
+          {%- if 'auckland' in blob -%}
+            {%- set ns.names = ns.names + [s | trim] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.names | join(', ') }}
+      auckland_tomorrow: >-
+        {%- set resp = tomorrow_events if tomorrow_events is defined else {} -%}
+        {%- set evs = (resp | default({}, true)).get('calendar.whanau_calendar', {}).get('events', []) -%}
+        {%- set ns = namespace(names=[]) -%}
+        {%- for ev in evs -%}
+          {%- set s = ev.summary | default('', true) -%}
+          {%- set blob = (s ~ ' ' ~ (ev.location | default('', true)) ~ ' ' ~ (ev.description | default('', true))) | lower -%}
+          {%- if 'auckland' in blob -%}
+            {%- set ns.names = ns.names + [s | trim] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.names | join(', ') }}
+  - if:
+    - condition: template
+      value_template: "{{ auckland_today | trim != '' and auckland_tomorrow | trim == '' }}"
+    then:
+    - action: number.set_value
+      continue_on_error: true
+      target:
+        entity_id: number.x_charge_limit
+      data:
+        value: 80
+    - delay: 00:00:10
+    - action: notify.mobile_app_halo
+      continue_on_error: true
+      data:
+        title: Model X charge limit
+        message: >-
+          {%- if states('number.x_charge_limit') | int(0) == 80 -%}
+          Model X charge limit reset back to 80% after today's Auckland trip.
+          {%- else -%}
+          Tried to reset the Model X charge limit to 80% after today's Auckland trip, but it reads {{ states('number.x_charge_limit') }}%. Please check the car.
+          {%- endif -%}
+        data:
+          tag: model_x_auckland_reset
+  mode: single
