@@ -2,33 +2,34 @@
 
 ## 1. Current Goal & Key Paths
 
-Next sprint focus is the Aeotec smart plug: confirm with David what he wants set up or fixed, then get it working reliably in Home Assistant on the Unraid tower.
+Next sprint focus is the Tesla / Tessie integration in Home Assistant: audit and fix the Tessie entities and EV dashboard wiring on the Unraid tower, then build any Tesla/Tessie automations David chooses.
 
-- `docs/PLAN.md` (Aeotec smart plug sprint milestone)
+- `docs/PLAN.md` (Tesla / Tessie integration sprint milestone)
+- `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml` (EV helpers with broken Model X entity references and demo-mode check)
+- `home-assistant/garage-doors/ui-config/automations_house_garage_tesla.yaml` (Model X garage/gate safety automations; do not change without approval)
+- `home-assistant/gate/packages/gate_tessie.yaml` (Tessie gate approach helpers)
 - `AGENTS.md` (public-repo, safety, access and backup rules)
-- `docs/06-software-and-ops.md` (Unraid and Home Assistant software and ops notes)
-- `home-assistant/garage-doors/shelly-plus-wifi-reset.md` (existing smart plug/relay device notes)
-- `docs/OUTBOX.md` (drafts waiting for David's approval)
 
 ## 2. Completed & Verified
 
-New movies and shows sprint, 18–19 Dec 2026:
+Model X DRL sprint:
 
-- Cleaned up the Tower media pipeline: removed 67 junk downloads (12 blocklisted, including a fake Rings of Power .exe), removed the fake The Bear S05E01 (.exe) and 11 duplicate Dragon Ball Z S04 downloads while keeping the 291 library episodes; about 128 GB freed in total (about 4.83 TB free on the array).
-- Disabled the LimeTorrents and TorrentDownload indexers in Prowlarr; deleted 4 stale Overseerr movie requests.
-- Fixed the Overseerr Sonarr API key (HTTP 200 verified; backup kept locally on Tower, outside the repo) and retried all 15 TV requests (Sonarr went from 175 to 188 series; Trinity, Reacher, Lucky and Crystal Lake downloading or imported).
-- Added 8 movies to Radarr (the top 5 downloading or imported; Club Kid, Cliff Booth and Ebenezer queued for late-December release).
+- Surveyed live HA 2026.12.2 on `tower` via SSH/API; confirmed the built-in HA core Tessie integration is active.
+- Verified Tessie, Tesla Fleet and Teslemetry APIs expose no DRL or headlight toggle/state sensor (only `button.x_flash_lights`, which requires Park).
+- Mapped existing Model X garage safety automations using `sensor.x_shift_state`, `model_x_tessie_*` helpers, `device_tracker.x_location` and `rest_command.tessie_wake_model_x`; left untouched per safety rules.
+- Researched Japanese-import 2019 Model X DRL behaviour in NZ: DRLs are disabled by the Japan market/region config and are optional for an NZ WoF, so the actual fix is a car-side country-code reconfiguration via Tesla NZ service. Posted community questions for owner feedback.
+- No HA config changes or vehicle controls were triggered.
 
-Build/test status: not applicable (ops and docs sprint). Changes were verified through the *arr and Overseerr APIs.
+Build/test status: not applicable (read-only survey and research).
 
 ## 3. Open Bugs & Blockers
 
-- 50 import-blocked Sonarr episodes (From, Citadel, Teen Titans Go, Pokémon and others) were left untouched pending David's approval; investigation was offered but not requested.
-- Mouse (2026) was grabbed as a VOSTFR release and may have burned-in French subtitles; check after import.
-- Upcoming automatic grabs: Club Kid (22 Dec), Cliff Booth (23 Dec), Ebenezer (29 Dec).
-- No blockers are known yet for the Aeotec smart plug sprint, and the repo has no existing Aeotec or smart-plug documentation.
-- Standing rules: back up HA before changes; never change garage or gate safety logic without approval; heavy tower work only 00:00-07:00 NZ; this repo is public.
+- `solar_dashboard_ev.yaml` has `input_text.tessie_model_x_*` pointing at nonexistent `sensor.tesla_model_x_*` entities; needs mapping to the real Tessie `sensor.x_*` entities.
+- `input_boolean.solar_dashboard_demo` is currently ON, so the EV solar dashboard displays demo values (72% battery vs real 53%) instead of live Tessie data.
+- Tessie/Fleet API limitation: no DRL or headlight control/state is exposed to HA; the car-side DRL fix remains outside HA.
+- HA-side DRL helper options were offered to David and are awaiting his choice.
+- Safety guardrail: do not modify garage/gate safety automations or operate doors, gates or vehicle controls without David's explicit approval; back up HA before changes. This repo is public.
 
 ## 4. Immediate Next Step
 
-Inspect the Home Assistant devices and entities and the Z-Wave/Zigbee or smart-plug configuration on Tower via `ssh tower` (read-only), then confirm with David what he wants set up or fixed for the Aeotec smart plug.
+Audit all live Tessie/Tesla entities and HA packages on `tower` (read-only), then confirm with David which Tesla/Tessie integration fixes or automations to prioritise first, starting with the `solar_dashboard_ev.yaml` entity wiring and the demo-mode toggle.

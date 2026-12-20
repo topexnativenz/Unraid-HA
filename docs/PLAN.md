@@ -42,7 +42,7 @@ Full write-up (feasibility, mockups, remote access comparison) is in the A.U.R.A
 - [ ] M5 Cameras (1.5 to 2 weeks): Reolink live, Eufy snapshots and live on tap, full screen
 - [ ] M6 System (1 week): widgets, Control Centre, Live Activity, Siri shortcuts
 - [ ] M7 Polish and TestFlight (3 to 5 days): performance, accessibility, family TestFlight builds, monthly rebuild before the 90 day expiry
-- [ ] Model X DRLs (next sprint): Tesla Model X daytime running lights, controlled and automated through Home Assistant
+- [x] Model X DRLs: surveyed Home Assistant (HA 2026.12.2) and the Tessie integration; Tessie, Tesla Fleet and Teslemetry expose no DRL or headlight control (only `button.x_flash_lights`, Park only). Japan-spec Model X DRLs are disabled by the market/region config, so the fix is car-side via Tesla NZ service; community questions posted for owner feedback
 
 ### Remote access decision (open, David to confirm)
 
@@ -110,3 +110,13 @@ Set up or fix the Aeotec smart plug in Home Assistant on the Unraid tower. Confi
 - [ ] Confirm with David what he wants set up or fixed for the Aeotec smart plug (pairing, entity naming, dashboard placement, automations, energy monitoring)
 - [ ] Inspect Home Assistant devices and entities and the Z-Wave/Zigbee or other smart-plug integration on Tower via `ssh tower`
 - [ ] Back up HA before changes, draft any automation changes for David's approval, and verify the result on the live system
+
+## Tesla / Tessie integration in Home Assistant (next sprint)
+
+Audit and fix the Tesla / Tessie integration in Home Assistant, then build any Tesla/Tessie automations David chooses. Confirm priorities with David at pickup.
+
+- [ ] Audit all live Tessie/Tesla entities and HA packages on `tower` (read-only) and confirm with David which fixes or automations to prioritise first
+- [ ] Fix `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml`: `input_text.tessie_model_x_*` point at nonexistent `sensor.tesla_model_x_*` entities; map them to the real Tessie `sensor.x_*` entities
+- [ ] `input_boolean.solar_dashboard_demo` is ON, so the EV solar dashboard shows demo values (72% battery vs real 53%); confirm with David before turning it off
+- [ ] Optional HA-side DRL helpers offered to David, awaiting his choice: a reminder when the car shifts to Drive (or only after dark), a light flash as an arrival signal (parked only), garage/driveway lights driven by the car's signals
+- [ ] Back up HA before changes; do not modify garage/gate safety automations or operate doors, gates or vehicle controls without David's explicit approval
