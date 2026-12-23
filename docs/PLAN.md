@@ -111,12 +111,24 @@ Set up or fix the Aeotec smart plug in Home Assistant on the Unraid tower. Confi
 - [ ] Inspect Home Assistant devices and entities and the Z-Wave/Zigbee or other smart-plug integration on Tower via `ssh tower`
 - [ ] Back up HA before changes, draft any automation changes for David's approval, and verify the result on the live system
 
-## Tesla / Tessie integration in Home Assistant (next sprint)
+## Tesla / Tessie integration in Home Assistant (21 Dec 2026)
 
 Audit and fix the Tesla / Tessie integration in Home Assistant, then build any Tesla/Tessie automations David chooses. Confirm priorities with David at pickup.
 
-- [ ] Audit all live Tessie/Tesla entities and HA packages on `tower` (read-only) and confirm with David which fixes or automations to prioritise first
-- [ ] Fix `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml`: `input_text.tessie_model_x_*` point at nonexistent `sensor.tesla_model_x_*` entities; map them to the real Tessie `sensor.x_*` entities
+- [x] Audit all live Tessie/Tesla entities and HA packages on `tower` (read-only) and confirm with David which fixes or automations to prioritise first (done 21 Dec 2026)
+- [x] Fix `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml`: `input_text.tessie_model_x_*` point at nonexistent `sensor.tesla_model_x_*` entities; map them to the real Tessie `sensor.x_*` entities (done 21 Dec 2026, commit `932f4eb`; live helpers updated, Model X garage battery shows live value; live `gate_tessie.yaml` synced to the repo in the same commit)
 - [ ] `input_boolean.solar_dashboard_demo` is ON, so the EV solar dashboard shows demo values (72% battery vs real 53%); confirm with David before turning it off
 - [ ] Optional HA-side DRL helpers offered to David, awaiting his choice: a reminder when the car shifts to Drive (or only after dark), a light flash as an arrival signal (parked only), garage/driveway lights driven by the car's signals
 - [ ] Back up HA before changes; do not modify garage/gate safety automations or operate doors, gates or vehicle controls without David's explicit approval
+- [x] Model X low-battery alert (below 30% for 2 minutes) notifies David; fired 22 Dec 2026 at 17:51 and 18:44 NZDT (commit `1d6d1d0`)
+- [x] Model X Auckland trip automations (David approved Model X only): 19:00 night-before check of `calendar.whanau_calendar` raises the charge limit from 80% to 100% and reminds David and Gen to plug in; 19:05 reset to 80% after the trip day (commit `1d6d1d0`). Verified live: limit 80% to 100% on 21 Dec 19:00 NZDT, back to 80% on 22 Dec 19:05 NZDT
+- [x] Tessie MCP connector evaluated and skipped, per David
+
+## Tapo garage sensor sprint (next sprint)
+
+Check and set up or fix the Tapo garage door sensor(s) in Home Assistant on the Unraid tower. Confirm the exact goals with David at pickup.
+
+- [ ] Audit the existing Tapo integration and entities and the garage door contact sensors on `tower` (read-only)
+- [ ] Confirm with David what the Tapo garage sensor needs to do before making any changes
+- [ ] Back up HA before changes; do not modify garage/gate safety automations or operate doors or gates without David's explicit approval
+- [ ] Verify the result on the live system
