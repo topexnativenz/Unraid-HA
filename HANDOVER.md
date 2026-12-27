@@ -2,51 +2,34 @@
 
 ## 1. Current Goal & Key Paths
 
-Tapo garage sensor sprint (27 Dec 2026): the shed Tapo hub and the shed door sensors are connected in Home Assistant and wired to the dashboards. Remaining follow-ups are listed in section 3.
+Next sprint (David, 28 Dec 2026): HA and Tower maintenance, restoring Flux UI 16:9 kiosk mode so the HA sidebar and top bar stay hidden, and checking the solar EV package against live HA.
 
-- `AGENTS.md` (project rules)
-- `docs/PLAN.md` (Tapo garage sensor milestone)
-- `home-assistant/garage-doors/README.md` (Tapo H200 contacts, stale-reading guard)
-- `home-assistant/garage-doors/ui-config/automations_garage_tracked_state_sync.yaml` (Tapo tracked-state sync, including Second Shed)
-- `home-assistant/lights/ui-config/automations_garage_shed_lights.yaml` (shed light automations)
-- `home-assistant/garage-doors/ui-config/script_house_garage_open_safe.yaml` (safe open script using the Tapo contact)
+- `AGENTS.md` (project rules; public repo)
+- `docs/PLAN.md` (milestones, including the next sprint)
+- `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml` (Model S and Model X EV mapping)
+- `docs/OUTBOX.md` (drafts awaiting David's approval)
 
 ## 2. Completed & Verified
 
-Tapo garage sensor sprint (27 Dec 2026):
+27 Dec 2026:
 
-- Two Tapo H200 hubs are loaded in HA: the Garage Tapo Hub and the new Shed Tapo Hub. The Shed Tapo Hub has two T110 contacts: "Big Shed Door Sensor" (the Main Shed door, moved from the garage hub) and "Small Shed Door Sensor" (the new Second Shed door sensor).
-- Main Shed entity IDs changed when the sensor moved: `binary_sensor.contact_sensor_door`, `sensor.contact_sensor_signal_level` and `binary_sensor.contact_sensor_cloud_connection` became `binary_sensor.shed_big_shed_door_sensor_door`, `sensor.shed_big_shed_door_sensor_signal_level` and `binary_sensor.shed_big_shed_door_sensor_cloud_connection`.
-- `automation.garage_sync_main_shed_tracked_state_from_tapo` and the shed light automations `shed_lights_on_when_shed_garage_opens_after_sunset`, `shed_lights_off_when_main_or_second_shed_door_closes` and `shed_lights_on_at_sunset_if_shed_garage_already_open` now use the new Big Shed entity IDs. Logic unchanged. Exported in the ui-config files above.
-- New `automation.garage_sync_second_shed_tracked_state_from_tapo` (id `garage_sync_second_shed_from_tapo_contact`) mirrors `binary_sensor.shed_small_shed_door_sensor_door` into `input_boolean.second_shed_door_open`, with the same unavailable/signal-0 guard as the Main Shed sync.
-- `automation.second_shed_track_open_close_from_door_pulse` turned off, because the Second Shed now has a real sensor.
-- Flux UI dashboard: removed the `input_boolean.toggle` of `input_boolean.second_shed_door_open` from the three Second Shed buttons (Overview Home tab, Overview Active tab, Garage & exterior). Each button still runs `script.pulse_second_shed_door`. Flux UI wall dashboard: Main Shed card now uses `binary_sensor.shed_big_shed_door_sensor_door`. Saved via websocket and read back.
-- Template sensors `binary_sensor.casa_luna_main_shed_garage_door` (`packages/casa_luna_entities.yaml`) and `binary_sensor.wall_shed_check_alert` (`packages/wall_display_helpers.yaml`) updated to the new Big Shed door entity and reloaded. Casa Luna Main Shed matches the live contact; wall alert counts the Main Shed door again. These two packages are not tracked in this repo.
-- `packages/garage_doors_pulse.yaml` on HA: removed the three dead legacy sync automations, which caused the duplicate ID error for `garage_sync_house_garage_from_tapo`. The repo copy never contained those blocks.
-- Verified 27 Dec 2026 about 16:52 NZDT: House Garage and Main Shed contacts open and their helpers on; Second Shed contact closed and its helper off. Config check valid.
-- Backups: full `45f5620d` (before the package cleanup), full `7d51a898` (before the sensor wiring), full `fe0c3e17` (before the template sensor fix).
-
-Tesla & Tessie sprint (21 Dec 2026):
-
-- Read-only audit: Model S (`model_s_p100d`), Model X (`x_`), Wall Connector.
-- Model X EV wiring fixed to `sensor.x_*` and live `gate_tessie.yaml` synced to the repo (commit `932f4eb`).
-- Three Model X automations added to live `automations.yaml`, exported in `home-assistant/tesla/ui-config/automations_model_x_charge_alerts.yaml` (commit `1d6d1d0`): low battery below 30%, 19:00 Auckland pre-charge to 100% with reminder to David and Gen, 19:05 reset to 80%.
-- Live runs verified: 21 Dec 19:00 NZDT limit 80% to 100%; 21 Dec 19:05 reset kept 100% (trip next day); 22 Dec 09:31 limit changed to 90% outside HA; 22 Dec 19:05 reset to 80%. Low-battery alert fired 22 Dec 17:51 and 18:44 NZDT. Limit is 80% now.
-- Backups: full `d193b539` and HA config `54070272`. Config checks valid; automations reloaded without restart.
+- Flux UI 16:9 music row: Bruno Mars added, Coast kept, then ZM, Flava, Nostalgia Mix. Read back after save.
+- `flux_ui_tablet_led.yaml` duplicate script block removed.
+- HA Core updated to `2026.12.3`; HOMEii Flow at `v6.5.2`.
+- SABnzbd *Tulsa King* error cleared; 30 stale Sonarr queue items cleared; Tower maintenance scripts made executable.
+- About 21:18 NZDT, non-essential Tower containers stopped to free RAM for Plex.
+- Repo branch `cursor/nas-array-planning-docs` was clean and matched `origin` at `6b2e5e7`.
 
 ## 3. Open Bugs & Blockers
 
-- `input_boolean.house_garage_contact_confirmed_live_reading` has been off since the Tapo integration reload on 27 Dec 12:18 NZDT. By design the House Garage will not auto-open until the door has been opened or closed once.
-- `script.house_garage_open_if_closed` is still in live `packages/garage_doors_pulse.yaml` with its fail-open fallback; nothing calls it. Changing it is garage safety logic and needs David's approval.
-- Dashboard changes (Flux UI, Flux UI wall) are live only; this repo has no export of those dashboards.
-- Temporary copies from the audit are still on `tower` in `/root` (config copies) and on the agent box in the audit folder (including Samba credential files). Deleting them needs approval.
-- `input_boolean.solar_dashboard_demo` is still ON; `input_text.solar_entity_*` helpers point at their own template sensors, so fix that mapping before turning demo off, with David's OK.
-- Off: `automation.house_garage_close_when_last_tesla_is_away`, `automation.house_garage_open_and_light_on_tessie_arrival_model_s_or_x`. Unavailable orphans: `sensor.model_s_tessie_distance_to_road_approach`, `automation.gate_clear_exit_in_progress_once_away`.
-- Auckland filter also matches flights leaving Auckland (11 Jan 2027 "from AKL", location says Auckland); ask David about excluding departures.
-- Repo vs live drift: `solar_dashboard.yaml`, `gate_akuvox.yaml`, `gate_automations.yaml`, `garage_doors_pulse.yaml`, `gate/automations/gate.yaml`.
-- Safety: never modify garage/gate safety logic or operate doors or gates while testing without David's explicit approval. Back up HA first.
-- Public repo: never commit secrets, tokens, emails, phone numbers, the Nabu Casa URL or the home address.
+- Flux UI 16:9 (`flux-ui-tablet`) shows the HA sidebar and top bar again after HA `2026.12.3`. A 1920x1080 capture shows both; a narrow capture hid them. Its `kiosk_mode` only sets `mobile_settings.hide_header`. Investigation stopped when David paused home server work.
+- Tower (16 GB RAM, no swap) thrashed under the SABnzbd backlog. About 18 non-essential containers remain stopped for Plex. The restart routine is paused, but an `at` job on Tower was set for 00:30 NZDT 28 Dec to start SABnzbd. Current state unchecked.
+- `radarr` was recreated; a 27 Dec inspect showed empty `TZ` and restart `no`. Verify `7.1.2.11103`, `TZ=Pacific/Auckland`, `unless-stopped`, then remove `radarr-pre-hag15`. `prowlarr` update pending. Plex: restart only, never recreate.
+- `solar_dashboard_ev.yaml`: live copy saved 27 Dec 19:25 NZDT matches the repo; both use `sensor.x_*`. Re-check live.
+- HA audit items: Eufy front doorbell, Music Assistant, ElevenLabs, Plex "HarryPotter" token, Akubela, `camera.side_door` RTSP 404, Schlage 9 PM `lock.front_door`, Shelly Wall Display `2.8.6` to `2.8.7`, transparent HA modals.
+- "Home server problem alert" routine paused (stale 2022–2023 queue webhook storm, high usage).
+- Rules: never change garage or gate safety logic or close the garage on a gear shift; no external messages or payments without David's approval; no secrets or home address in this repo.
 
 ## 4. Immediate Next Step
 
-Ask David to open and close the House Garage once so the live-reading confirmation turns back on, and confirm whether the leftover temporary files on `tower` and the agent box may be deleted.
+Check Tower RAM, load and which containers are still stopped, then bring the stopped containers back in gentle batches before fixing `flux-ui-tablet` kiosk mode.

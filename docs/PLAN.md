@@ -9,10 +9,15 @@
 - [x] Shed lights: turn off when the shed doors close, with a backup that turns all shed lights off at sundown
 - [x] Event-based "Home server problem alert" webhook replaced the timer-based routines
 - [x] Plex movie library cleaned to English-language mainstream titles
+- [x] 27 Dec 2026: Flux UI 16:9 (`flux-ui-tablet`) music row finished the Boxing Day swap: Bruno Mars added first (Sonos favourite) and Coast kept, followed by ZM, Flava and Nostalgia Mix (five equal-width buttons; saved config read back, and the 22:40 NZDT screenshot shows the row)
+- [x] 27 Dec 2026: `flux_ui_tablet_led.yaml` duplicate script block removed (uploaded file matches the fixed copy)
+- [x] 27 Dec 2026: SABnzbd *Tulsa King* error cleared and SABnzbd resumed; 30 stale Sonarr queue items cleared; Tower maintenance scripts made executable (`chmod +x`)
+- [x] 27 Dec 2026: HA Core updated `2026.12.2` to `2026.12.3`; HOMEii Flow resource at `v6.5.2`
+- [x] 27 Dec 2026 about 21:18 NZDT: non-essential Tower containers stopped to free RAM for Plex (Plex, `cloudflared`, `swag` and UniFi left running)
 
 ## Scheduled
 
-- [ ] 26 Dec 2026: swap the Christmas music shortcut buttons for Bruno Mars top hits and Coast FM (one-off routine)
+- [x] 26 Dec 2026: swap the Christmas music shortcut buttons for Bruno Mars top hits and Coast FM (one-off routine; completed 27 Dec 2026, see above)
 
 ## A.U.R.A: native iOS home app (agreed scope, 14 Dec 2026)
 
@@ -132,3 +137,15 @@ Check and set up or fix the Tapo garage door sensor(s) in Home Assistant on the 
 - [ ] Confirm with David what the Tapo garage sensor needs to do before making any changes
 - [ ] Back up HA before changes; do not modify garage/gate safety automations or operate doors or gates without David's explicit approval
 - [ ] Verify the result on the live system
+
+## HA & Tower maintenance, Flux UI 16:9 kiosk mode & repo sync (next sprint, 28 Dec 2026)
+
+Focus confirmed by David on 28 Dec 2026. Home server work was paused on 27 Dec 2026 at David's request to save usage; confirm with David before restarting heavy work.
+
+- [ ] Check Tower RAM, load and which containers are running, then bring the stopped non-essential containers back in gentle batches (16 GB RAM, no swap)
+- [ ] Verify `radarr` (`7.1.2.11103`, `TZ=Pacific/Auckland`, restart `unless-stopped`), then remove `radarr-pre-hag15`; update `prowlarr` (Plex: restart only, never recreate)
+- [ ] Keep the SABnzbd backlog throttled and clean
+- [ ] Fix Flux UI 16:9 (`flux-ui-tablet`) so it hides the HA sidebar and top bar again (broken after the HA Core `2026.12.3` update); back up the dashboard first and verify on the live dashboard
+- [ ] Re-check `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml` against live HA `sensor.x_*` entities (the live copy saved 27 Dec 2026 19:25 NZDT matched the repo)
+- [ ] Remaining HA audit items: Eufy front doorbell unavailable, Music Assistant, ElevenLabs auth, Plex "HarryPotter" token, Akubela, `camera.side_door` RTSP 404, Schlage 9 PM `lock.front_door`, Shelly Wall Display firmware `2.8.6` to `2.8.7`, transparent HA modals if still present
+- [ ] Back up HA before changes; do not modify garage/gate safety automations or operate doors or gates without David's explicit approval
