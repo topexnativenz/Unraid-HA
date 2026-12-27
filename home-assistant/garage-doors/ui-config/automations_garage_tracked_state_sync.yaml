@@ -1,4 +1,5 @@
 # UI automations exported 2026-11-17. Helper created via UI: input_boolean.house_garage_contact_confirmed_live_reading
+# 2026-12-27: Main Shed T110 moved to the Shed Tapo Hub and renamed Big Shed Door Sensor (new entity IDs); Second Shed sync added for the new Small Shed Door Sensor.
 - id: garage_sync_house_garage_from_tapo
   alias: Garage — sync House Garage tracked state from Tapo
   description: 'Mirrors the House Garage Tapo contact into input_boolean.house_garage_door_open (dashboard) and maintains input_boolean.house_garage_contact_confirmed_live_reading (used by script.house_garage_open_safe):
@@ -60,31 +61,62 @@
   mode: restart
 - id: garage_sync_main_shed_from_tapo_contact
   alias: Garage — sync Main Shed tracked state from Tapo
-  description: Mirrors the Main Shed Tapo contact (binary_sensor.contact_sensor_door) into input_boolean.main_shed_door_open. Replaces the YAML-package automation of the same name (id garage_sync_main_shed_from_tapo),
+  description: Mirrors the Main Shed Tapo contact (binary_sensor.shed_big_shed_door_sensor_door) into input_boolean.main_shed_door_open. Replaces the YAML-package automation of the same name (id garage_sync_main_shed_from_tapo),
     which pointed at the non-existent binary_sensor.shed_main_door_is_open and is now disabled in the entity registry. Unavailable/unknown or signal 0 leaves the helper unchanged. 2026-11-17 by Grok Bot
     (approved by David). Never touches the door.
   triggers:
   - trigger: state
-    entity_id: binary_sensor.contact_sensor_door
+    entity_id: binary_sensor.shed_big_shed_door_sensor_door
     to: null
   - trigger: state
-    entity_id: sensor.contact_sensor_signal_level
+    entity_id: sensor.shed_big_shed_door_sensor_signal_level
     to: null
   actions:
   - choose:
     - conditions:
       - condition: template
-        value_template: '{{ is_state(''binary_sensor.contact_sensor_door'',''on'') and states(''sensor.contact_sensor_signal_level'') | float(0) > 0 }}'
+        value_template: '{{ is_state(''binary_sensor.shed_big_shed_door_sensor_door'',''on'') and states(''sensor.shed_big_shed_door_sensor_signal_level'') | float(0) > 0 }}'
       sequence:
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.main_shed_door_open
     - conditions:
       - condition: state
-        entity_id: binary_sensor.contact_sensor_door
+        entity_id: binary_sensor.shed_big_shed_door_sensor_door
         state: 'off'
       sequence:
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.main_shed_door_open
+  mode: restart
+- id: garage_sync_second_shed_from_tapo_contact
+  alias: Garage — sync Second Shed tracked state from Tapo
+  description: 'Mirrors the Second Shed / small shed Tapo contact (binary_sensor.shed_small_shed_door_sensor_door, on the
+    Shed Tapo Hub) into input_boolean.second_shed_door_open. Same pattern as the Main Shed sync: unavailable/unknown or signal
+    0 leaves the helper unchanged. 2026-12-27 by Grok Bot (approved by David). Never touches the door.'
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.shed_small_shed_door_sensor_door
+    to: null
+  - trigger: state
+    entity_id: sensor.shed_small_shed_door_sensor_signal_level
+    to: null
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ is_state(''binary_sensor.shed_small_shed_door_sensor_door'',''on'') and states(''sensor.shed_small_shed_door_sensor_signal_level'')
+          | float(0) > 0 }}'
+      sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.second_shed_door_open
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.shed_small_shed_door_sensor_door
+        state: 'off'
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.second_shed_door_open
   mode: restart

@@ -1,5 +1,6 @@
 # Exported from HA UI automations. Applied live via /api/config/automation/config/<id>.
 # 2026-11-17 original export; 2026-12-05 shed sundown backup + sunset-on / close-off updates.
+# 2026-12-27: Main Shed Tapo contact entity IDs changed to binary_sensor.shed_big_shed_door_sensor_door / sensor.shed_big_shed_door_sensor_signal_level / binary_sensor.shed_big_shed_door_sensor_cloud_connection.
 - id: shed_lights_on_at_sunset_if_shed_garage_open
   alias: Shed lights — on at sunset if shed garage already open
   description: 'At sunset, turns on the three shed Shelly lights only if the main shed Tapo contact was seen OPENING in
@@ -14,11 +15,11 @@
     to: below_horizon
   conditions:
   - condition: template
-    value_template: "{% set m = states.binary_sensor.contact_sensor_door %}\n{% set cloud = states.binary_sensor.contact_sensor_cloud_connection %}\n{% set max_age = 6 * 3600 %}\n{# A real door event changes only the door entity; a hub/integration reconnect changes door + cloud connection together. #}\n{% set reconnect = cloud is not none and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.contact_sensor_signal_level') | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{{ main_open }}"
+    value_template: "{% set m = states.binary_sensor.shed_big_shed_door_sensor_door %}\n{% set cloud = states.binary_sensor.shed_big_shed_door_sensor_cloud_connection %}\n{% set max_age = 6 * 3600 %}\n{# A real door event changes only the door entity; a hub/integration reconnect changes door + cloud connection together. #}\n{% set reconnect = cloud is not none and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.shed_big_shed_door_sensor_signal_level') | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{{ main_open }}"
   actions:
   - delay: 00:00:30
   - condition: template
-    value_template: "{% set m = states.binary_sensor.contact_sensor_door %}\n{% set cloud = states.binary_sensor.contact_sensor_cloud_connection %}\n{% set max_age = 6 * 3600 %}\n{% set reconnect = cloud is not none and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.contact_sensor_signal_level') | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{{ main_open }}"
+    value_template: "{% set m = states.binary_sensor.shed_big_shed_door_sensor_door %}\n{% set cloud = states.binary_sensor.shed_big_shed_door_sensor_cloud_connection %}\n{% set max_age = 6 * 3600 %}\n{% set reconnect = cloud is not none and m is not none\n   and (m.last_changed - cloud.last_changed).total_seconds() | abs < 60 %}\n{% set main_open = m is not none and m.state == 'on' and not reconnect\n   and states('sensor.shed_big_shed_door_sensor_signal_level') | float(0) > 0\n   and (now() - m.last_changed).total_seconds() < max_age %}\n{{ main_open }}"
   - action: switch.turn_on
     target:
       entity_id:
@@ -35,12 +36,12 @@
   triggers:
   - id: main_close
     trigger: state
-    entity_id: binary_sensor.contact_sensor_door
+    entity_id: binary_sensor.shed_big_shed_door_sensor_door
     from: 'on'
     to: 'off'
   - id: main_close_from_unavailable
     trigger: state
-    entity_id: binary_sensor.contact_sensor_door
+    entity_id: binary_sensor.shed_big_shed_door_sensor_door
     from:
     - unavailable
     - unknown
