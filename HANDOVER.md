@@ -1,35 +1,28 @@
-# HANDOVER
+# Handover
 
 ## 1. Current Goal & Key Paths
 
-Next sprint (David, 28 Dec 2026): HA and Tower maintenance, restoring Flux UI 16:9 kiosk mode so the HA sidebar and top bar stay hidden, and checking the solar EV package against live HA.
+Next sprint (David, 29 Dec 2026): HA – Plex, keeping Plex healthy on Tower (DB maintenance script fix, backups, `/dev/null`), plus remaining HA fixes (`flux-ui-tablet` kiosk mode, HA audit items).
 
-- `AGENTS.md` (project rules; public repo)
-- `docs/PLAN.md` (milestones, including the next sprint)
-- `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml` (Model S and Model X EV mapping)
-- `docs/OUTBOX.md` (drafts awaiting David's approval)
+- `AGENTS.md`, `docs/PLAN.md`, `docs/OUTBOX.md`, `docs/10-plex-arr-workstream.md`, `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml`
+- Tower only (not in repo): `/boot/config/scripts/plex-db-maintenance.sh`
 
 ## 2. Completed & Verified
 
-27 Dec 2026:
-
-- Flux UI 16:9 music row: Bruno Mars added, Coast kept, then ZM, Flava, Nostalgia Mix. Read back after save.
-- `flux_ui_tablet_led.yaml` duplicate script block removed.
-- HA Core updated to `2026.12.3`; HOMEii Flow at `v6.5.2`.
-- SABnzbd *Tulsa King* error cleared; 30 stale Sonarr queue items cleared; Tower maintenance scripts made executable.
-- About 21:18 NZDT, non-essential Tower containers stopped to free RAM for Plex.
-- Repo branch `cursor/nas-array-planning-docs` was clean and matched `origin` at `6b2e5e7`.
+28 Dec 2026:
+- Tower: restarted 17 containers in batches (rakazo stack, tautulli, marshal, livekit, gmail-matariki, gmail-personal, overseerr, openshorts, sonarr, lidarr, prowlarr); `radarr`, `qbittorrent` still stopped; SABnzbd idle. `radarr` config verified.
+- Plex fixed 19:27 NZDT. Corrupt `activities` table in `com.plexapp.plugins.library.db`: "database disk image is malformed" (`N2DB9ExceptionE`). Backup: `Plug-in Support/Databases.bak-20261228-1919`. `Plex SQLite` `.recover`; integrity_check ok. Library unchanged (40,860 metadata items, 3 libraries); 53 activity rows lost. Stop/start only, not recreated. `/identity` 200, 1.43.6.11212. Tower working copies: `/mnt/cache/plex-dbcheck-20261228`.
+- `/dev/null` restored as character device.
+- WiFi lag: internet and Tower fine; caused by WAP-Lounge wireless uplink.
 
 ## 3. Open Bugs & Blockers
 
-- Flux UI 16:9 (`flux-ui-tablet`) shows the HA sidebar and top bar again after HA `2026.12.3`. A 1920x1080 capture shows both; a narrow capture hid them. Its `kiosk_mode` only sets `mobile_settings.hide_header`. Investigation stopped when David paused home server work.
-- Tower (16 GB RAM, no swap) thrashed under the SABnzbd backlog. About 18 non-essential containers remain stopped for Plex. The restart routine is paused, but an `at` job on Tower was set for 00:30 NZDT 28 Dec to start SABnzbd. Current state unchecked.
-- `radarr` was recreated; a 27 Dec inspect showed empty `TZ` and restart `no`. Verify `7.1.2.11103`, `TZ=Pacific/Auckland`, `unless-stopped`, then remove `radarr-pre-hag15`. `prowlarr` update pending. Plex: restart only, never recreate.
-- `solar_dashboard_ev.yaml`: live copy saved 27 Dec 19:25 NZDT matches the repo; both use `sensor.x_*`. Re-check live.
-- HA audit items: Eufy front doorbell, Music Assistant, ElevenLabs, Plex "HarryPotter" token, Akubela, `camera.side_door` RTSP 404, Schlage 9 PM `lock.front_door`, Shelly Wall Display `2.8.6` to `2.8.7`, transparent HA modals.
-- "Home server problem alert" routine paused (stale 2022–2023 queue webhook storm, high usage).
-- Rules: never change garage or gate safety logic or close the garage on a gear shift; no external messages or payments without David's approval; no secrets or home address in this repo.
+- Maintenance script likely re-damages DB at 00:00 NZDT: `run_plex_sql` writes to `$LOG`, so `PRAGMA integrity_check | grep -q '^ok$'` never matches; deletes `-wal`/`-shm`, runs DELETE/REINDEX/VACUUM.
+- No healthy recent Plex DB backup. Unknown `/dev/null` writer.
+- `flux-ui-tablet` `kiosk_mode` sets only `mobile_settings.hide_header` (kiosk-mode v16.1.0); `flux-ui-wall` sets `hide_header`, `hide_sidebar`, `hide_overflow` at top level, admin, non_admin, mobile.
+- `radarr`, `qbittorrent` stopped.
+- Safety: never change garage/gate logic; Plex restart only; no external messages or payments without approval; no secrets in repo.
 
 ## 4. Immediate Next Step
 
-Check Tower RAM, load and which containers are still stopped, then bring the stopped containers back in gentle batches before fixing `flux-ui-tablet` kiosk mode.
+Show David the fix for `plex-db-maintenance.sh` (send integrity_check output to a variable instead of `$LOG`, only repair on a real failure, and keep healthy dated backups), and apply it once he approves, before the next 00:00 NZDT run. Then check Plex health.

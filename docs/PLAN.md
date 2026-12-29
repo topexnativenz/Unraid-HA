@@ -142,10 +142,20 @@ Check and set up or fix the Tapo garage door sensor(s) in Home Assistant on the 
 
 Focus confirmed by David on 28 Dec 2026. Home server work was paused on 27 Dec 2026 at David's request to save usage; confirm with David before restarting heavy work.
 
-- [ ] Check Tower RAM, load and which containers are running, then bring the stopped non-essential containers back in gentle batches (16 GB RAM, no swap)
-- [ ] Verify `radarr` (`7.1.2.11103`, `TZ=Pacific/Auckland`, restart `unless-stopped`), then remove `radarr-pre-hag15`; update `prowlarr` (Plex: restart only, never recreate)
+- [x] Check Tower RAM, load and which containers are running, then bring the stopped non-essential containers back in gentle batches (16 GB RAM, no swap) — **Done 28 Dec 2026:** RAM, load and containers checked; 17 stopped containers restarted in gentle batches. `radarr` and `qbittorrent` stayed stopped because disk I/O load was high.
+- [x] Verify `radarr` (`7.1.2.11103`, `TZ=Pacific/Auckland`, restart `unless-stopped`), then remove `radarr-pre-hag15`; update `prowlarr` (Plex: restart only, never recreate) — **Verified 28 Dec 2026:** `7.1.2.11103-ls332`, `TZ=Pacific/Auckland`, restart `unless-stopped`. Removing `radarr-pre-hag15` and updating `prowlarr` remain open (see next sprint).
 - [ ] Keep the SABnzbd backlog throttled and clean
 - [ ] Fix Flux UI 16:9 (`flux-ui-tablet`) so it hides the HA sidebar and top bar again (broken after the HA Core `2026.12.3` update); back up the dashboard first and verify on the live dashboard
 - [ ] Re-check `home-assistant/solar-dashboard/packages/solar_dashboard_ev.yaml` against live HA `sensor.x_*` entities (the live copy saved 27 Dec 2026 19:25 NZDT matched the repo)
 - [ ] Remaining HA audit items: Eufy front doorbell unavailable, Music Assistant, ElevenLabs auth, Plex "HarryPotter" token, Akubela, `camera.side_door` RTSP 404, Schlage 9 PM `lock.front_door`, Shelly Wall Display firmware `2.8.6` to `2.8.7`, transparent HA modals if still present
 - [ ] Back up HA before changes; do not modify garage/gate safety automations or operate doors or gates without David's explicit approval
+
+## HA – Plex (next sprint, 29 Dec 2026)
+
+- [ ] Fix `/boot/config/scripts/plex-db-maintenance.sh` on Tower: `run_plex_sql` sends output to `$LOG`, so `PRAGMA integrity_check | grep -q '^ok$'` never matches. Every night at 00:00 NZDT the repair branch deletes the `-wal`/`-shm` files and runs DELETE/REINDEX/VACUUM. Fix or pause it with David's approval.
+- [ ] Set up healthy Plex DB backups: the only good automatic backups are from Dec 2024, and the 28 Dec 2026 midnight backup has the same corruption.
+- [ ] Find what was rewriting `/dev/null` on Tower: it was a regular file containing `udevadm` output. Restored 28 Dec 2026 19:19 NZDT; cause unknown.
+- [ ] Start `radarr` and `qbittorrent` once load is low, remove `radarr-pre-hag15`, and update `prowlarr`. Plex: restart only, never recreate.
+- [ ] Fix Flux UI 16:9 (`flux-ui-tablet`) kiosk mode: back up first and save through websocket `lovelace/config/save`.
+- [ ] Carried-over HA audit items: Plex "HarryPotter" token, Music Assistant, Eufy front doorbell, ElevenLabs auth, `camera.side_door` RTSP 404, Schlage 9 PM `lock.front_door`, Shelly Wall Display firmware, transparent HA modals, and re-check `solar_dashboard_ev.yaml`.
+- [ ] WiFi: WAP-Lounge has no wired uplink and meshes to WAP-Office; Switch-R8-Cabinet and WAP-GuestBedroom sit behind it. It dropped twice on 28 Dec 2026; needs an on-site wired uplink. The Maytronics pool unit keeps flapping on WiFi.
